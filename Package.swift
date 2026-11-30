@@ -196,6 +196,7 @@ var package = Package(
         .executableTarget(name: "fetch-attachment", dependencies: ["etpan", "option-parser", "readmsg-common"], path: "tests", sources: ["fetch-attachment.c"]),
         .executableTarget(name: "readmsg", dependencies: ["etpan", "option-parser", "readmsg-common"], path: "tests", sources: ["readmsg.c"]),
         .executableTarget(name: "readmsg-simple", dependencies: ["etpan", "option-parser", "readmsg-common"], path: "tests", sources: ["readmsg-simple.c"]),
+        .executableTarget(name: "smtp-ehlo-ip", dependencies: ["etpan"], path: "tests", sources: ["smtp-ehlo-ip.c"]),
         saslTarget,
     ]
 )

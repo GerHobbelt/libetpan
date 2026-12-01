@@ -286,7 +286,8 @@ static int get_hostname(mailsmtp * session, int useip, char * buf, int len)
     if (interface_suffix != NULL)
       * interface_suffix = '\0';
 
-    if (snprintf(buf, len, "[%s]", hostname) >= len)
+    /* RFC 5321 4.1.3: an IPv6 address literal is tagged "IPv6:" */
+    if (snprintf(buf, len, "[%s%s]", addr.ss_family == AF_INET6 ? "IPv6:" : "", hostname) >= len)
       return MAILSMTP_ERROR_HOSTNAME;
   }
    return MAILSMTP_NO_ERROR;

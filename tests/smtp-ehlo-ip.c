@@ -94,6 +94,6 @@ int main(void)
 
   signal(SIGPIPE, SIG_IGN);
   ok &= check(AF_INET, "127.0.0.1", "EHLO [127.0.0.1]");
-  ok &= check(AF_INET6, "::1", "EHLO [::1]");
+  ok &= check(AF_INET6, "::1", "EHLO [IPv6:::1]");
   return ok ? 0 : 1;
 }

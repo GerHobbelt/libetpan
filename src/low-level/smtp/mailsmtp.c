@@ -256,9 +256,10 @@ static int get_hostname(mailsmtp * session, int useip, char * buf, int len)
 {
   int r;
   char hostname[HOSTNAME_SIZE];
-  struct sockaddr addr;
+  struct sockaddr_storage addr;
   socklen_t addr_len = sizeof(addr);
   int socket = -1;
+  char * interface_suffix;
 
   if (!useip) {
     r = gethostname(hostname, HOSTNAME_SIZE);
@@ -272,19 +273,21 @@ static int get_hostname(mailsmtp * session, int useip, char * buf, int len)
     if (socket < 0)
       return MAILSMTP_ERROR_HOSTNAME;
 
-    r = getsockname(socket, &addr, &addr_len );
+    r = getsockname(socket, (struct sockaddr *) &addr, &addr_len);
     if (r != 0)
       return MAILSMTP_ERROR_HOSTNAME;
 
-#if (defined __linux__ || defined WIN32 || defined __sun)
-    r = getnameinfo(&addr, sizeof(addr), hostname, HOSTNAME_SIZE, NULL, 0, NI_NUMERICHOST);
-#else
-    r = getnameinfo(&addr, addr.sa_len, hostname, HOSTNAME_SIZE, NULL, 0, NI_NUMERICHOST);
-#endif
+    r = getnameinfo((struct sockaddr *) &addr, addr_len, hostname, HOSTNAME_SIZE, NULL, 0, NI_NUMERICHOST);
     if (r != 0)
       return MAILSMTP_ERROR_HOSTNAME;
 
-    if (snprintf(buf, len, "[%s]", hostname) >= len)
+    /* an IPv6 link-local address has a "%<interface>" suffix, not valid in an address literal */
+    interface_suffix = strchr(hostname, '%');
+    if (interface_suffix != NULL)
+      * interface_suffix = '\0';
+
+    /* RFC 5321 4.1.3: an IPv6 address literal is tagged "IPv6:" */
+    if (snprintf(buf, len, "[%s%s]", addr.ss_family == AF_INET6 ? "IPv6:" : "", hostname) >= len)
       return MAILSMTP_ERROR_HOSTNAME;
   }
    return MAILSMTP_NO_ERROR;
